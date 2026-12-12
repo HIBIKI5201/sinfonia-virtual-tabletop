@@ -1,0 +1,2 @@
+# .dev.vars にコピーして使う（ローカル開発用の GM 入室キー）
+GM_KEY=local-gm-key

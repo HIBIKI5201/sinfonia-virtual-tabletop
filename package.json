@@ -1,0 +1,35 @@
+{
+  "name": "sinfonia-virtual-tabletop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:leak": "node scripts/check-leak.mjs",
+    "simulate": "node scripts/simulate-session.mjs",
+    "scenario:push": "node scripts/push-scenario.mjs",
+    "deploy": "npm run build && npm run check:leak && wrangler deploy"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
+  }
+}

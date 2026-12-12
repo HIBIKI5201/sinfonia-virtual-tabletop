@@ -1,0 +1,86 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # Secret を渡さず、公開用サンプルシナリオでビルドできることを確認する
+      - run: npm run build
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: 設定の確認
+        id: config
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SCENARIO_B64: ${{ secrets.SCENARIO_B64 }}
+          GM_KEY: ${{ secrets.GM_KEY }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID が未登録のため、デプロイを省略しました。手順は README を見てください。"
+            exit 0
+          fi
+          # 登録漏れのまま進むと、本番がサンプルシナリオで上書きされてしまう
+          if [ -z "$SCENARIO_B64" ] || [ -z "$GM_KEY" ]; then
+            echo "::error::SCENARIO_B64 または GM_KEY が未登録です。"
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: steps.config.outputs.ready
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        if: steps.config.outputs.ready
+
+      - name: 本番用ビルドとネタバレ混入の検査
+        if: steps.config.outputs.ready
+        env:
+          SCENARIO_B64: ${{ secrets.SCENARIO_B64 }}
+        run: |
+          npm run build
+          npm run check:leak
+
+      - name: Cloudflare へデプロイ
+        if: steps.config.outputs.ready
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GM_KEY: ${{ secrets.GM_KEY }}
+        run: |
+          jq -n '{GM_KEY: env.GM_KEY}' > "$RUNNER_TEMP/secrets.json"
+          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"

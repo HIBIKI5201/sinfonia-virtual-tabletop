@@ -1,0 +1,106 @@
+{
+  "id": "sample",
+  "title": "サンプルシナリオ",
+  "scenes": [
+    {
+      "sceneId": "start", "code": "SCENE 00", "title": "灯台の町", "subtitle": "SAMPLE — OLD HARBOR",
+      "location": "古い港", "background": "port", "defaultMode": "exploration", "fog": 0.4,
+      "bgm": "piano", "ambient": "sea", "metronome": null,
+      "autoUnlock": ["handout_a"], "clueIds": ["handout_a", "clue_a"], "macroIds": ["title_in"],
+      "pins": [{ "pinId": "desk", "label": "管理人の机", "x": 60, "y": 46, "skills": ["目星", "図書館"], "gmNote": "日誌（clue_a）が見つかる。" }],
+      "gmNotes": ["動作確認用の短いサンプルです。", "本編のシナリオは scenario/private.json に置きます。"]
+    },
+    {
+      "sceneId": "chase", "code": "SCENE 01", "title": "森の追跡", "subtitle": "SAMPLE — CHASE",
+      "location": "森の小道", "background": "forest", "defaultMode": "chase", "fog": 0.7,
+      "bgm": "chase", "ambient": "forest", "metronome": null,
+      "autoUnlock": [], "clueIds": [], "macroIds": ["shadow", "thunder"],
+      "pins": [], "gmNotes": ["チェイスの動作確認用シーンです。"]
+    },
+    {
+      "sceneId": "end", "code": "ENDING", "title": "夜明け", "subtitle": "SAMPLE — DAWN",
+      "location": "海岸", "background": "home", "defaultMode": "exploration", "fog": 0.1,
+      "bgm": "epilogue", "ambient": "sea", "metronome": null,
+      "autoUnlock": [], "clueIds": [], "macroIds": [], "pins": [], "gmNotes": []
+    }
+  ],
+  "actors": [
+    {
+      "actorId": "npc_guide", "name": "案内人", "isEnemy": false,
+      "stats": { "str": 50, "con": 50, "siz": 50, "dex": 50, "app": 50, "int": 60, "pow": 50, "edu": 60 },
+      "skills": { "ナビゲート": 60, "電気修理": 50 }, "weapons": [],
+      "hp": 10, "mp": 10, "san": 50, "luck": 50, "mov": 7, "db": "0", "build": 0, "armor": 0,
+      "variants": [{ "id": "injured", "label": "負傷", "hp": 4, "mov": 5, "statusFlags": ["重症"] }]
+    },
+    {
+      "actorId": "enemy_pursuer", "name": "追手", "isEnemy": true,
+      "stats": { "str": 60, "con": 60, "siz": 60, "dex": 60, "app": 50, "int": 50, "pow": 50, "edu": 50 },
+      "skills": { "射撃（ライフル）": 50, "目星": 50 },
+      "weapons": [{ "name": "猟銃", "skill": "射撃（ライフル）", "damage": "2d6", "firearm": true, "impale": true }],
+      "hp": 12, "mp": 10, "san": 50, "luck": 50, "mov": 8, "db": "0", "build": 0, "armor": 1, "variants": []
+    }
+  ],
+  "tokens": [
+    { "tokenId": "start_guide", "sceneId": "start", "actorId": "npc_guide", "label": "案内人", "x": 46, "y": 46, "hidden": false },
+    { "tokenId": "chase_guide", "sceneId": "chase", "actorId": "npc_guide", "label": "案内人", "x": 30, "y": 54, "hidden": false },
+    { "tokenId": "chase_pursuer", "sceneId": "chase", "actorId": "enemy_pursuer", "label": "追手", "x": 10, "y": 34, "hidden": true }
+  ],
+  "clues": [
+    { "clueId": "handout_a", "title": "資料A：招待状", "category": "handout", "imageUrl": null, "gmNote": "最初から公開。", "contentMarkdown": "**灯台守より**\n\n霧の夜、港でお待ちしています。" },
+    { "clueId": "clue_a", "title": "手がかり：灯台守の日誌", "category": "clue", "imageUrl": null, "gmNote": "公開すると耳栓と逆位相ノイズが使えるようになる。", "contentMarkdown": "奇妙な音が聞こえる夜は、耳を塞ぐこと。" }
+  ],
+  "macros": [
+    { "macroId": "title_in", "label": "タイトルイン", "steps": [
+      { "at": 0, "kind": "cutin", "cutin": { "kind": "title", "title": "灯台の町", "subtitle": "Sample Scenario", "ms": 4000 } },
+      { "at": 100, "kind": "se", "id": "piano_note" }
+    ] },
+    { "macroId": "shadow", "label": "無音 → 霧の中の影 → SAN 0/1d3", "steps": [
+      { "at": 0, "kind": "silence", "ms": 2000 },
+      { "at": 1800, "kind": "cutin", "cutin": { "kind": "apparition", "ms": 3500 } },
+      { "at": 2000, "kind": "se", "id": "heartbeat" },
+      { "at": 4500, "kind": "san", "lossSuccess": "0", "lossFail": "1d3", "reason": "霧の中の影" }
+    ] },
+    { "macroId": "thunder", "label": "落雷", "steps": [
+      { "at": 0, "kind": "se", "id": "mortar" },
+      { "at": 900, "kind": "cutin", "cutin": { "kind": "flash", "ms": 800 } },
+      { "at": 900, "kind": "shake", "ms": 1000 }
+    ] }
+  ],
+  "dissonance": {
+    "name": "奇妙な音", "normalLoss": "1d4", "maxLoss": "1d6", "countermeasureClueId": "clue_a",
+    "counterSkills": ["電気修理", "機械修理"],
+    "table": [
+      { "roll": 1, "name": "耳鳴り", "description": "次の〈聞き耳〉〈目星〉にペナルティダイス1個。", "kind": "penalty", "skills": ["聞き耳", "目星"], "luckCostToClear": null, "conAfter": false },
+      { "roll": 2, "name": "手の震え", "description": "次の精密作業にペナルティダイス1個。", "kind": "penalty", "skills": ["電気修理", "機械修理", "応急手当"], "luckCostToClear": null, "conAfter": false },
+      { "roll": 3, "name": "足がすくむ", "description": "チェイスの移動アクションが1回減る（幸運10消費で解除）。", "kind": "chase_action", "skills": [], "luckCostToClear": 10, "conAfter": false },
+      { "roll": 4, "name": "戦慄", "description": "追加で正気度1を失う。", "kind": "san", "skills": [], "luckCostToClear": null, "conAfter": false },
+      { "roll": 5, "name": "めまい", "description": "次の〈跳躍〉〈登攀〉〈隠密〉にペナルティダイス1個。", "kind": "penalty", "skills": ["跳躍", "登攀", "隠密"], "luckCostToClear": null, "conAfter": false },
+      { "roll": 6, "name": "研ぎ澄まされた感覚", "description": "次の逃走判定にボーナスダイス1個。終了後に疲労のCONロール。", "kind": "bonus", "skills": ["跳躍", "登攀", "隠密", "ナビゲート", "DEX"], "luckCostToClear": null, "conAfter": true }
+    ]
+  },
+  "chase": {
+    "sceneId": "chase", "nextSceneId": "end", "runnerStart": 2, "pursuerStart": 1,
+    "pursuerIds": ["enemy_pursuer"], "escortActorId": "npc_guide", "pursuerFogSkill": "目星",
+    "eventSpot": 4, "eventMacroId": "shadow", "strikeMacroId": "thunder",
+    "spots": [
+      { "index": 1, "name": "森の入口", "description": "追手の開始地点。", "gmNote": "", "danger": false, "obstacle": null, "branches": [] },
+      { "index": 2, "name": "古い門", "description": "錆びた門が道を塞ぐ。", "gmNote": "", "danger": false, "obstacle": { "type": "barrier", "skills": ["登攀", "STR"] }, "branches": [] },
+      { "index": 3, "name": "ぬかるみ", "description": "足を取られやすい。", "gmNote": "", "danger": false, "obstacle": { "type": "hazard", "skills": ["ナビゲート", "跳躍"] }, "branches": [] },
+      { "index": 4, "name": "霧の広場", "description": "静まり返っている。", "gmNote": "イベント発生マス。", "danger": true, "obstacle": null, "branches": [] },
+      { "index": 5, "name": "分かれ道", "description": "吊り橋か、川辺か。", "gmNote": "", "danger": false, "obstacle": null, "branches": [
+        { "id": "bridge", "label": "吊り橋を渡る", "skills": ["DEX", "跳躍"], "onSuccess": "none", "onFail": "gunfire" },
+        { "id": "river", "label": "川辺に隠れる", "skills": ["隠密"], "onSuccess": "push_back", "onFail": "delay" }
+      ] },
+      { "index": 6, "name": "海岸", "description": "ゴール。", "gmNote": "", "danger": false, "obstacle": null, "branches": [] }
+    ],
+    "routes": [
+      { "id": "A", "label": "小道", "description": "標準ルート。", "extraSkills": [], "escortLead": 0, "ignoreCarryPenalty": false, "failGunfire": false },
+      { "id": "B", "label": "抜け道", "description": "〈隠密〉でも障害物を越えられる。", "extraSkills": ["隠密"], "escortLead": 1, "ignoreCarryPenalty": false, "failGunfire": false }
+    ]
+  },
+  "finalChoice": [{ "id": "letter", "label": "灯台守の手紙" }],
+  "endings": [
+    { "endingId": "A", "label": "END A：夜明け", "cutin": { "kind": "ending", "title": "END A", "subtitle": "DAWN", "ms": 5000 }, "sanRecovery": "1d6", "escortBonus": "1d3", "bgm": "epilogue", "ambient": "sea" },
+    { "endingId": "B", "label": "END B：霧の中", "cutin": { "kind": "ending", "title": "END B", "subtitle": "INTO THE FOG", "ms": 5000 }, "sanRecovery": null, "escortBonus": null, "bgm": null, "ambient": "wind" }
+  ]
+}

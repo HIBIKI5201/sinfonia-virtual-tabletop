@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.wrangler/
+*.log
+
+# 秘密情報・ネタバレ（公開リポジトリに含めない）
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+scenario/private*
+.claude/
